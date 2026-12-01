@@ -372,7 +372,26 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
         <div id="availBox" class="text-sm mb-2"></div>
         <div class="wzfoot"><button class="btn btn-g" onclick="wzGo(1)" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i><span class="bk"> ย้อนกลับ</span></button><button class="btn btn-p" onclick="wzGo(3)">ถัดไป: ข้อมูลผู้จอง <i class="fas fa-arrow-right"></i></button></div></div>
 <div id="wz3" class="wz hidden-v"><h2>รายละเอียดและผู้จอง</h2>
-        <div class="grid md:grid-cols-3 gap-3 mb-6">
+        <section class="sec" id="crsBox">
+            <div class="sech"><span class="seci"><i class="fas fa-graduation-cap"></i></span><div><div class="sect">รายวิชาที่ใช้แว่น</div><div class="secs">เลือกจากรายวิชาเดียวกับระบบขอใช้บริการ e-Learning</div></div></div>
+            <div class="fgrid3">
+                <div><label class="lbl">ระดับการศึกษา <span class="req">*</span></label><select id="cLevel" class="inp" onchange="crsLevel()"><option value="">-- เลือกระดับ --</option></select></div>
+                <div><label class="lbl">ปีการศึกษา <span class="req">*</span></label><select id="cYear" class="inp" onchange="crsFilter()"><option value="">-- เลือกปี --</option></select></div>
+                <div><label class="lbl">ภาคเรียน <span class="req">*</span></label><select id="cSem" class="inp" onchange="crsFilter()"><option value="">-- เลือกภาคเรียน --</option><option value="1">ภาคเรียนที่ 1</option><option value="2">ภาคเรียนที่ 2</option><option value="3">3 / ฤดูร้อน</option></select></div>
+            </div>
+            <div id="cBach" class="fgrid2 mt-3 hidden-v">
+                <div><label class="lbl">สาขาวิชาการพยาบาล</label><select id="cBDept" class="inp"></select></div>
+                <div><label class="lbl">ชั้นปี <span class="req">*</span></label><select id="cYL" class="inp" onchange="crsFilter()"><option value="">-- เลือกชั้นปี --</option><option value="1">ชั้นปีที่ 1</option><option value="2">ชั้นปีที่ 2</option><option value="3">ชั้นปีที่ 3</option><option value="4">ชั้นปีที่ 4</option></select></div>
+            </div>
+            <div id="cGrad" class="fgrid2 mt-3 hidden-v">
+                <div><label class="lbl">สาขาวิชาการพยาบาล <span class="req">*</span></label><select id="cGDept" class="inp" onchange="crsFilter()"></select></div>
+                <div id="cPTWrap"><label class="lbl">ประเภทภาคการศึกษา <span class="req">*</span></label><div class="fgrid2"><label class="opt"><input type="radio" name="cPT" value="ภาคปกติ" onchange="crsFilter()"> ภาคปกติ</label><label class="opt"><input type="radio" name="cPT" value="ภาคพิเศษ" onchange="crsFilter()"> ภาคพิเศษ</label></div></div>
+            </div>
+            <div id="cCrsWrap" class="mt-3"><label class="lbl">รายวิชา <span class="req">*</span></label><select id="cCourse" class="inp" onchange="crsPick()"><option value="">-- เลือกระดับการศึกษาก่อน --</option></select>
+                <button type="button" class="text-sm font-semibold mt-2" style="color:#EA580C" onclick="crsManual(true)"><i class="fas fa-keyboard mr-1"></i>ไม่พบรายวิชา? พิมพ์รหัสและชื่อวิชาเอง</button></div>
+            <button type="button" id="cBackList" class="hidden-v text-sm font-semibold mt-3" style="color:#EA580C" onclick="crsManual(false)"><i class="fas fa-list mr-1"></i>กลับไปเลือกจากรายการ</button>
+        </section>
+        <div class="grid md:grid-cols-3 gap-3 mb-6" id="courseRow">
             <div class="md:col-span-2"><label class="lbl" id="courseLbl">รหัสและชื่อรายวิชา <span class="req">*</span></label><input id="fCourse" class="inp" placeholder="เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1"></div>
             <div id="levelWrap"><label class="lbl">ระดับการศึกษา</label><select id="fLevel" class="inp"><option value="">-- ไม่ระบุ --</option><option>ปริญญาตรี</option><option>ปริญญาโท</option><option>ปริญญาเอก</option><option>ปริญญาตรี inter</option><option>ปริญญาโท inter</option><option>ปริญญาเอก inter</option><option>หลักสูตรระยะสั้น</option></select></div>
         </div>
@@ -626,6 +645,7 @@ function purposeChange() {
     $('courseLbl').innerHTML = (teach ? 'รหัสและชื่อรายวิชา' : 'ชื่อกิจกรรม / โครงการ') + ' <span class="req">*</span>';
     $('fCourse').placeholder = teach ? 'เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1' : 'เช่น อบรมเชิงปฏิบัติการการคัดแยกผู้ป่วย';
     $('levelWrap').classList.toggle('hidden-v', !teach);
+    crsSync();
 }
 const isMulti = () => { const a = $('fDate').value, b = $('fDateEnd').value; return !!(a && b && b > a); };
 function syncSlot() {
@@ -665,6 +685,103 @@ function checkAvail() {
     }, true);
 }
 
+
+/* ---------- รายวิชา: ดึงรายชื่อจากระบบขอใช้บริการ e-Learning (อ่านอย่างเดียว) ---------- */
+const EL_API = ['https:', '', 'script.google.com', 'macros', 's', 'AKfycbyQkOYz_N7lz0tcBT8_MM0VaIYfVXRVENqZNtEU95C74lurcQo_dE1-Yuz0ULyD-wrP', 'exec'].join('/');
+const CRS = { list: [], years: [], loaded: false, manual: false };
+const CRS_LV = ['ปริญญาตรี', 'ปริญญาโท', 'ปริญญาตรี inter', 'ปริญญาโท inter', 'ปริญญาเอก inter'];
+const CRS_GDEPT = ['สาขาวิชาการพยาบาลเด็ก', 'สาขาวิชาการพยาบาลผู้ใหญ่และผู้สูงอายุ', 'สาขาวิชาการพยาบาลเวชปฏิบัติชุมชน', 'สาขาวิชาการพยาบาลจิตเวชและสุขภาพจิต', 'สาขาวิชาการผดุงครรภ์', 'สาขาวิชาการพยาบาลเวชปฏิบัติผู้สูงอายุ', 'วิชาแกน วิชาเลือก และวิทยานิพนธ์'];
+const CRS_BDEPT = ['สาขาวิชาการพยาบาลพื้นฐาน', 'สาขาวิชาการพยาบาลเด็ก', 'สาขาวิชาการพยาบาลผู้ใหญ่และผู้สูงอายุ', 'สาขาวิชาการพยาบาลมารดา-ทารกและการผดุงครรภ์', 'สาขาวิชาการพยาบาลจิตเวชและสุขภาพจิต', 'สาขาวิชาการพยาบาลสุขภาพชุมชน'];
+const cBach = l => /^ปริญญาตรี/.test(l || ''), cGrad = l => /^ปริญญา(โท|เอก)/.test(l || '');
+const cNeedPT = l => cGrad(l) && l !== 'ปริญญาเอก inter';
+const cDeptKey = v => String(v || '').replace(/^สาขาวิชา/, '').replace(/เวว/g, 'เวช').replace(/และ|[\s,]/g, '').split('/').join('');
+const crsTeach = () => document.querySelector('input[name=purpose]:checked')?.value === 'การเรียนการสอน';
+function elCall(fn) {
+    return fetch(EL_API, { method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: [] }) })
+        .then(r => r.json()).then(j => { if (j && j.ok) return j.result; throw new Error((j && j.error) || 'error'); });
+}
+function crsInit() {
+    try { const c = JSON.parse(localStorage.getItem('vrCrs') || 'null'); if (c && c.list && Date.now() - c.t < 6 * 3600e3) { CRS.list = c.list; CRS.years = c.years || []; CRS.loaded = true; } } catch (x) {}
+    crsFill();
+    Promise.all([elCall('getCourseList'), elCall('getAcademicYears').catch(() => [])]).then(([list, ys]) => {
+        CRS.list = (list || []).map(c => ({ id: c.id, name: c.name, level: c.level, semester: c.semester, year: c.year, dept: c.dept, yearLevel: c.yearLevel, programType: c.programType }));
+        CRS.years = ys || []; CRS.loaded = true;
+        try { localStorage.setItem('vrCrs', JSON.stringify({ t: Date.now(), list: CRS.list, years: CRS.years })); } catch (x) {}
+        crsFill();
+    }).catch(() => { if (!CRS.loaded) { CRS.loaded = true; crsFill(); } });
+}
+function crsFill() {
+    const lv = $('cLevel'), cur = lv.value, all = CRS_LV.concat([...new Set(CRS.list.map(c => c.level))].filter(v => v && CRS_LV.indexOf(v) === -1).sort());
+    lv.innerHTML = '<option value="">-- เลือกระดับ --</option>' + all.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); lv.value = all.indexOf(cur) !== -1 ? cur : '';
+    const y = $('cYear'), yc = y.value, ys = [...new Set(CRS.years.map(String).concat(CRS.list.map(c => String(c.year || '').trim()).filter(v => /^\d{4}$/.test(v))))].sort();
+    if (!ys.length) { const n = new Date().getFullYear() + 543; ys.push(String(n - 1), String(n)); }
+    y.innerHTML = '<option value="">-- เลือกปี --</option>' + ys.map(v => `<option>${esc(v)}</option>`).join(''); y.value = ys.indexOf(yc) !== -1 ? yc : '';
+    if (!$('cBDept').options.length) $('cBDept').innerHTML = '<option value="">-- ไม่ระบุ --</option>' + CRS_BDEPT.map(d => `<option>${esc(d)}</option>`).join('');
+    if (!$('cGDept').options.length) $('cGDept').innerHTML = '<option value="">-- เลือกสาขา --</option>' + CRS_GDEPT.map(d => `<option>${esc(d)}</option>`).join('');
+    crsLevel();
+}
+function crsLevel() {
+    const l = $('cLevel').value;
+    $('cBach').classList.toggle('hidden-v', !cBach(l)); $('cGrad').classList.toggle('hidden-v', !cGrad(l)); $('cPTWrap').classList.toggle('hidden-v', !cNeedPT(l));
+    const fl = $('fLevel'); if (l && ![...fl.options].some(o => o.value === l)) fl.add(new Option(l, l)); fl.value = l;
+    crsFilter();
+}
+function crsFilter() {
+    const l = $('cLevel').value, bach = cBach(l), grad = cGrad(l), s = $('cSem').value, y0 = $('cYear').value;
+    const dp = grad ? $('cGDept').value : '', yl = bach ? $('cYL').value : '', pt = cNeedPT(l) ? (document.querySelector('input[name=cPT]:checked')?.value || '') : '';
+    const core = cDeptKey('วิชาแกน วิชาเลือก และวิทยานิพนธ์'), sel = $('cCourse'), cur = sel.value;
+    if (!CRS.loaded) { sel.innerHTML = '<option value="">⏳ กำลังโหลดรายวิชา...</option>'; return; }
+    if (!l) { sel.innerHTML = '<option value="">-- เลือกระดับการศึกษาก่อน --</option>'; return; }
+    const cand = CRS.list.filter(c => c.level === l && (!dp || cDeptKey(c.dept) === cDeptKey(dp) || cDeptKey(c.dept) === core) &&
+        (!pt || !String(c.programType || '').trim() || /ปกติ/.test(c.programType) === (pt === 'ภาคปกติ')) && (!yl || String(c.yearLevel) === yl) &&
+        (!s || !String(c.semester || '').trim() || String(c.semester).trim() === s) && (!y0 || !String(c.year || '').trim() || Number(c.year) <= Number(y0)));
+    const key = c => (bach ? [String(c.semester || '').trim(), String(c.yearLevel || '').trim()] : [cDeptKey(c.dept), String(c.semester || '').trim(), String(c.programType || '').trim()]).join('|');
+    const best = {}; cand.forEach(c => { const yy = Number(c.year) || 0; if (yy > (best[key(c)] || 0)) best[key(c)] = yy; });
+    const seen = {}, list = cand.filter(c => { const yy = Number(c.year) || 0, k = c.id + '|' + c.name; if ((yy && yy !== best[key(c)]) || seen[k]) return false; seen[k] = 1; return true; })
+        .sort((a, b) => String(a.id).localeCompare(String(b.id), 'th', { numeric: true }));
+    sel.innerHTML = list.length ? '<option value="">-- เลือกรายวิชา (' + list.length + ' วิชา) --</option>' + list.map(c => `<option value="${esc(c.id)}" data-n="${esc(c.name)}">${esc(c.id)} ${esc(c.name)}</option>`).join('')
+        : '<option value="">' + (CRS.list.length ? 'ไม่พบรายวิชาตามที่เลือก' : 'โหลดรายวิชาไม่ได้ กรุณาพิมพ์เอง') + '</option>';
+    if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+    crsPick();
+}
+function crsPick() {
+    if (CRS.manual) return;
+    const o = $('cCourse').selectedOptions[0];
+    CRS.auto = $('fCourse').value = o && o.value ? o.value + ' ' + (o.dataset.n || '') : '';
+}
+function crsManual(on) {
+    CRS.manual = on; if (on) $('fCourse').value = ''; else crsPick();
+    crsSync(); if (on) $('fCourse').focus();
+}
+function crsSync() {
+    const t = crsTeach();
+    $('crsBox').classList.toggle('hidden-v', !t);
+    $('courseRow').classList.toggle('hidden-v', t && !CRS.manual);
+    $('levelWrap').classList.add('hidden-v');
+    $('cCrsWrap').classList.toggle('hidden-v', CRS.manual); $('cBackList').classList.toggle('hidden-v', !CRS.manual);
+    if (t && !CRS.manual) crsPick();
+    else if (!t && CRS.auto && $('fCourse').value === CRS.auto) $('fCourse').value = '';   // เปลี่ยนเป็นจุดประสงค์อื่น: ไม่ใส่ชื่อวิชาค้างในช่องชื่อกิจกรรม
+}
+function crsCheck() {
+    if (!crsTeach()) return '';
+    if (!CRS.manual) crsPick();
+    const l = $('cLevel').value;
+    if (!l) return 'กรุณาเลือกระดับการศึกษา';
+    if (!$('cYear').value) return 'กรุณาเลือกปีการศึกษา';
+    if (!$('cSem').value) return 'กรุณาเลือกภาคเรียน';
+    if (cBach(l) && !$('cYL').value) return 'กรุณาเลือกชั้นปี';
+    if (cGrad(l) && !$('cGDept').value) return 'กรุณาเลือกสาขาวิชาการพยาบาล';
+    if (cNeedPT(l) && !document.querySelector('input[name=cPT]:checked')) return 'กรุณาเลือกประเภทภาคการศึกษา (ภาคปกติ / ภาคพิเศษ)';
+    if (!CRS.manual && !$('cCourse').value) return 'กรุณาเลือกรายวิชา หรือกด "พิมพ์รหัสและชื่อวิชาเอง"';
+    return '';
+}
+function crsData() {
+    if (!crsTeach()) return {};
+    const l = $('cLevel').value, pt = document.querySelector('input[name=cPT]:checked')?.value || '';
+    return { acadYear: $('cYear').value, sem: $('cSem').value, yearLv: cBach(l) ? ($('cYL').value ? 'ชั้นปีที่ ' + $('cYL').value : '') : (cNeedPT(l) ? pt : ''),
+        dept: cBach(l) ? $('cBDept').value : (cGrad(l) ? $('cGDept').value : ''), courseId: CRS.manual ? '' : $('cCourse').value };
+}
+function crsInfoText() { const d = crsData(); return [$('cLevel').value, d.yearLv, d.dept, d.acadYear ? 'ปีการศึกษา ' + d.acadYear + '/' + d.sem : ''].filter(Boolean).join(' · '); }
 
 /* ---------- ตัวเลือกวันที่ แบบ วัน/เดือน/พ.ศ. (แทน input date ของเบราว์เซอร์ที่แสดง ค.ศ. แบบ เดือน/วัน) ---------- */
 const THP = { el: null, mode: 'work', ym: '', cache: {} };
@@ -734,6 +851,7 @@ function readLetter() {
 function wzCheck(n) {
     const who = document.querySelector('input[name=who]:checked').value === 'ภายนอก', off = $('fOff').checked, bad = t => { msg(t); return false; };
     if (n === 3) {
+        const ce = crsCheck(); if (ce) return bad(ce);
         if (!$('fCourse').value.trim()) return bad('กรุณาระบุ' + ($('courseLbl').textContent.replace('*', '').trim()));
         if (!document.querySelector('input[name=topic]:checked')) return bad('กรุณาเลือกเรื่องที่ใช้อย่างน้อย 1 เรื่อง');
         const c = parseInt($('fCount').value, 10); if (!(c >= 1 && c <= Number($('fCount').max || 18))) return bad('จำนวนแว่นต้องอยู่ระหว่าง 1–' + ($('fCount').max || 18) + ' อัน');
@@ -779,7 +897,7 @@ function wzSummary() {
         row('หน่วยงาน', who === 'ภายนอก' ? $('fOrg').value.trim() : '') + row('หนังสือขอยืม', who === 'ภายนอก' && $('fLetterFile').files[0] ? $('fLetterFile').files[0].name : '') +
         ($('fUrgent').checked && INFO && $('fDate').value < INFO.minDate ? row('⚡ ขอเร่งด่วน', $('fUrgReason').value.trim()) : '') + row('วันที่ใช้ / รับ', thD($('fDate').value)) + row('วันที่คืน', isMulti() ? thD($('fDateEnd').value) : 'วันเดียวกัน') + row(isMulti() ? 'เวลารับ–คืน' : 'เวลา', s + '–' + e + ' น.') +
         row('สถานที่รับ-คืน', place) + (off ? row('นำไปใช้นอกสถานที่', $('fOffPlace').value.trim() + ' · ผู้รับผิดชอบ ' + $('fResp').value.trim() + ' ' + $('fRespPhone').value.trim()) : row('ห้อง', $('fRoom').value.trim())) +
-        row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row('รายวิชา / กิจกรรม', $('fCourse').value.trim()) +
+        row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row('รายวิชา / กิจกรรม', $('fCourse').value.trim()) + (crsTeach() ? row('ระดับการศึกษา', crsInfoText()) : '') +
         row('เรื่องที่ใช้', [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value).join(', ')) +
         row('จำนวนแว่น', $('fCount').value + ' อัน · ผู้เข้าร่วม ' + $('fPpl').value + ' คน') + (($('fSetup').checked || $('fSupport').checked) ? row('บริการเสริม', [$('fSetup').checked ? 'ติดตั้งก่อนเริ่ม 30 นาที' : '', $('fSupport').checked ? 'เจ้าหน้าที่ช่วยระหว่างใช้งาน' : ''].filter(Boolean).join(' · ')) : '') + row('รายละเอียดเพิ่มเติม', $('fExtra').value.trim());
 }
@@ -816,7 +934,7 @@ function submitBookNow(letter) {
         purpose: document.querySelector('input[name=purpose]:checked')?.value || '', course: $('fCourse').value.trim(), level: $('fLevel').value,
         date: $('fDate').value, start: s, end: e, place: $('fPlace').value, placeOther: $('fPlaceOther').value.trim(), room: $('fRoom').value.trim(),
         topics: [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value), count: $('fCount').value, participants: $('fPpl').value,
-        roomBooked: $('fRoomOk').checked, extra: $('fExtra').value.trim(), urgent: $('fUrgent').checked, setup: $('fSetup').checked, support: $('fSupport').checked, urgentReason: $('fUrgReason').value.trim(), hp: ($('fHp') || {}).value || '' };
+        roomBooked: $('fRoomOk').checked, ...crsData(), extra: $('fExtra').value.trim(), urgent: $('fUrgent').checked, setup: $('fSetup').checked, support: $('fSupport').checked, urgentReason: $('fUrgReason').value.trim(), hp: ($('fHp') || {}).value || '' };
     if (!em) return msg(ext ? 'กรุณากรอกอีเมล' : 'กรุณากรอกอีเมลมหาวิทยาลัย');
     busy(true, 'กำลังส่งคำขอจอง...');
     call('submitBooking', [data], r => {
@@ -950,7 +1068,7 @@ function adRender() {
         acts.push(`<button class="btn btn-g text-xs" onclick="adDetail(${jsa(b.ref)})" title="รายละเอียด"><i class="fas fa-eye"></i></button>`);
         return `<tr class="border-t ${b.today ? 'bg-violet-50/60' : ''}"><td class="p-3 whitespace-nowrap"><b>${esc(b.dateTh)}</b><div class="text-xs text-slate-500">${esc(b.start)}–${esc(b.end)} น.</div><div class="text-xs text-slate-400">${esc(b.ref)}</div></td>
             <td class="p-3"><div class="font-semibold">${esc(b.name)}</div><div class="text-xs text-slate-500">${esc(b.email)} · ${esc(b.phone)}</div></td>
-            <td class="p-3"><div>${esc(b.course)}</div><div class="text-xs text-violet-700">${esc(b.purpose)}${b.level ? ' · ' + esc(b.level) : ''}</div></td>
+            <td class="p-3"><div>${esc(b.course)}</div><div class="text-xs text-violet-700">${esc(b.purpose)}${b.level ? ' · ' + esc(b.level) : ''}${b.yearLv ? ' · ' + esc(b.yearLv) : ''}${b.acadYear ? ' · ' + esc(b.acadYear) + (b.sem ? '/' + esc(b.sem) : '') : ''}</div></td>
             <td class="p-3 whitespace-nowrap"><div>🥽 ${esc(b.count)} อัน · 👥 ${esc(b.participants)}</div><div class="text-xs text-slate-500">${esc(b.place)}${b.room ? ' · ' + esc(b.room) : ''}</div>${b.offsite === 'ใช่' ? `<div class="text-xs text-red-700 font-semibold">🚚 นอกสถานที่: ${esc(b.offPlace)}</div>` : ''}${b.who === 'ภายนอก' ? `<div class="text-xs text-red-700 font-semibold">🏢 ภายนอก: ${esc(b.org)}</div>` : ''}${b.alloc && b.alloc.includes(',') ? `<div class="text-xs text-amber-700">🚚 ${esc(b.alloc)}</div>` : ''}</td>
             <td class="p-3"><span class="st st-${esc(b.status)}">${esc(b.status)}</span>${b.overdue ? '<div class="text-xs text-red-600 font-semibold mt-1">⏰ เกินกำหนดคืน</div>' : ''}${String(b.extra || '').indexOf('⚡') === 0 ? '<div class="text-xs font-semibold mt-1" style="color:#C2410C">⚡ ขอเร่งด่วน</div>' : ''}${/🛠️/.test(b.extra || '') ? '<div class="text-xs font-semibold mt-1" style="color:#0B1A8C">🛠️ ติดตั้งก่อนเริ่ม</div>' : ''}${/🙋/.test(b.extra || '') ? '<div class="text-xs font-semibold mt-1" style="color:#0B1A8C">🙋 ขอ support</div>' : ''}${b.assignee ? `<div class="text-xs text-slate-500 mt-1">ผู้ดูแล: ${esc(name(b.assignee))}</div>` : ''}${b.condition && b.condition !== 'ปกติ' ? `<div class="text-xs text-red-600 mt-1">⚠️ ${esc(b.condition)}</div>` : ''}</td>
             <td class="p-3"><div class="flex flex-wrap justify-end gap-1">${acts.join('')}</div></td></tr>`;
@@ -979,7 +1097,7 @@ function adAct(ref, act) {
 function adDetail(ref) {
     const b = adm.rows.find(x => x.ref === ref);
     const row = (k, v) => v ? `<div class="flex gap-2"><span class="w-32 shrink-0 text-slate-500">${k}</span><span>${esc(v)}</span></div>` : '';
-    actModal('รายละเอียด ' + ref, `<div class="space-y-1 text-sm max-h-[60vh] overflow-y-auto">${row('ผู้จอง', b.name)}${row('อีเมล / โทร', b.email + ' · ' + b.phone)}${row('ประเภท', b.purpose)}${row('รายวิชา/กิจกรรม', b.course)}${row('ระดับ', b.level)}
+    actModal('รายละเอียด ' + ref, `<div class="space-y-1 text-sm max-h-[60vh] overflow-y-auto">${row('ผู้จอง', b.name)}${row('อีเมล / โทร', b.email + ' · ' + b.phone)}${row('ประเภท', b.purpose)}${row('รายวิชา/กิจกรรม', b.course)}${row('ระดับ', [b.level, b.yearLv, b.dept, b.acadYear ? 'ปีการศึกษา ' + b.acadYear + (b.sem ? '/' + b.sem : '') : ''].filter(Boolean).join(' · '))}
         ${row('วันที่ใช้', b.dateTh + ' ' + b.start + '–' + b.end + ' น.')}${row('ประเภทผู้ยืม', b.who === 'ภายนอก' ? 'ภายนอก · ' + b.org : '')}${safeUrl(b.letterUrl) ? `<div class="flex gap-2"><span class="w-32 shrink-0 text-slate-500">หนังสือขอยืม</span><a class="text-orange-700 font-semibold underline" href="${esc(safeUrl(b.letterUrl))}" target="_blank" rel="noopener noreferrer">เปิดไฟล์ PDF</a></div>` : ''}${row('สถานที่ / ห้อง', b.place + (b.room ? ' · ' + b.room : ''))}${row('นำออกนอกสถานที่', b.offsite === 'ใช่' ? b.offPlace + ' · ผู้รับผิดชอบ ' + b.resp + ' ' + b.respPhone : '')}${row('ยืนยันรับผิดชอบ', b.liab)}${row('เลขหนังสือ/หลักฐาน', b.docNo)}${row('แว่น / จัดสรร', b.count + ' อัน · ' + b.alloc)}${row('เรื่อง', b.topics)}${row('ผู้เข้าร่วม', b.participants + ' คน')}
         ${row('รายละเอียดเพิ่มเติม', b.extra)}${row('หมายเหตุ', b.note)}${row('ส่งมอบ', b.outAt ? b.outAt + ' · ' + b.outCount + ' อัน · ' + b.outBy : '')}${row('รับคืน', b.backAt ? b.backAt + ' · ' + b.backCount + ' อัน · ' + b.backBy : '')}
         ${row('สภาพหลังใช้', b.condition ? b.condition + (Number(b.damaged) ? ' (' + b.damaged + ' อัน)' : '') : '')}${row('บันทึกการคืน', b.backNote)}
@@ -1063,6 +1181,7 @@ wzDraw();
     const ref = new URLSearchParams(location.search).get('ref');
     if (ref) { go('track'); try { history.replaceState(null, '', location.pathname); } catch (x) {} }
     loadInfo();
+    try { crsInit(); } catch (x) {}
     calCacheLoad(); calPrefetch();
 })();
 </script>
