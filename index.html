@@ -371,7 +371,7 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
         </div>
         </section>
         <div id="availBox" class="text-sm mb-2"></div>
-        <div class="wzfoot"><button class="btn btn-g" onclick="wzGo(1)" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i><span class="bk"> ย้อนกลับ</span></button><button class="btn btn-p" onclick="wzGo(3)">ถัดไป: ข้อมูลผู้จอง <i class="fas fa-arrow-right"></i></button></div></div>
+        <div class="wzfoot"><button class="btn btn-g" onclick="wzGo(1)" aria-label="ย้อนกลับ"><i class="fas fa-arrow-left"></i><span class="bk"> ย้อนกลับ</span></button><button class="btn btn-p" onclick="wzGo(3)">ถัดไป: รายละเอียดและผู้จอง <i class="fas fa-arrow-right"></i></button></div></div>
 <div id="wz3" class="wz hidden-v"><h2>รายละเอียดและผู้จอง</h2>
         <section class="sec" id="crsBox">
             <div class="sech"><span class="seci"><i class="fas fa-graduation-cap"></i></span><div><div class="sect">รายวิชาที่ใช้แว่น</div><div class="secs">เลือกจากรายวิชาเดียวกับระบบขอใช้บริการ e-Learning</div></div></div>
@@ -392,10 +392,13 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
                 <button type="button" class="text-sm font-semibold mt-2" style="color:#EA580C" onclick="crsManual(true)"><i class="fas fa-keyboard mr-1"></i>ไม่พบรายวิชา? พิมพ์รหัสและชื่อวิชาเอง</button></div>
             <button type="button" id="cBackList" class="hidden-v text-sm font-semibold mt-3" style="color:#EA580C" onclick="crsManual(false)"><i class="fas fa-list mr-1"></i>กลับไปเลือกจากรายการ</button>
         </section>
-        <div class="grid md:grid-cols-3 gap-3 mb-6" id="courseRow">
-            <div class="md:col-span-2"><label class="lbl" id="courseLbl">รหัสและชื่อรายวิชา <span class="req">*</span></label><input id="fCourse" class="inp" placeholder="เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1"></div>
+        <section class="sec" id="courseRow">
+            <div class="sech"><span class="seci"><i id="actIc" class="fas fa-ellipsis"></i></span><div><div class="sect" id="actT">ข้อมูลกิจกรรม</div><div class="secs" id="actS">ชื่อกิจกรรมที่ใช้แว่น</div></div></div>
+            <div class="grid md:grid-cols-3 gap-3">
+            <div class="md:col-span-2"><label class="lbl" id="courseLbl">รหัสและชื่อรายวิชา <span class="req">*</span></label><input id="fCourse" class="inp" placeholder="เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1" oninput="courseHint()"><div class="hint" id="courseHint"></div></div>
             <div id="levelWrap"><label class="lbl">ระดับการศึกษา</label><select id="fLevel" class="inp"><option value="">-- ไม่ระบุ --</option><option>ปริญญาตรี</option><option>ปริญญาโท</option><option>ปริญญาเอก</option><option>ปริญญาตรี inter</option><option>ปริญญาโท inter</option><option>ปริญญาเอก inter</option><option>หลักสูตรระยะสั้น</option></select></div>
-        </div>
+            </div>
+        </section>
                 <h2 class="font-bold text-navy text-lg mb-3">รายละเอียดการใช้</h2>
         <label class="lbl">เรื่องที่ใช้ <span class="req">*</span> <span class="font-normal text-slate-400">(เลือกได้มากกว่า 1 เรื่อง)</span></label>
         <div class="grid md:grid-cols-3 gap-2 mb-4" id="topicBox"></div>
@@ -609,7 +612,7 @@ function go(v) {
 /* ---------- ฟอร์มจอง ---------- */
 let INFO = null;
 const PUR_DEF = ['การเรียนการสอน', 'อบรม / สาธิต', 'วิจัย', 'กิจกรรมอื่น'];
-window.PSUB = p => /สอน/.test(p) ? 'รายวิชา / ภาคปฏิบัติ' : /อบรม|สาธิต/.test(p) ? 'โครงการ งานบริการวิชาการ' : /วิจัย/.test(p) ? 'เก็บข้อมูล / ทดลอง' : 'ระบุรายละเอียดเอง';
+window.PSUB = p => /สอน/.test(p) ? 'ทฤษฎี / ภาคปฏิบัติ' : /อบรม|สาธิต/.test(p) ? 'อบรม สาธิต ศึกษาดูงาน' : /วิจัย/.test(p) ? 'เก็บข้อมูล / ทดลอง' : 'ระบุรายละเอียดเอง';
 window.PIC = p => /สอน/.test(p) ? 'fa-book-open' : /อบรม|สาธิต/.test(p) ? 'fa-chalkboard-user' : /วิจัย/.test(p) ? 'fa-flask' : 'fa-ellipsis';
 function purDraw(list) {
     const PUR = (list && list.length ? list : PUR_DEF).slice(); if (!PUR.includes('วิจัย')) PUR.splice(Math.max(0, PUR.length - 1), 0, 'วิจัย');
@@ -642,10 +645,7 @@ function infoApply(r) {
 }
 function purposeChange() {
     const p = document.querySelector('input[name=purpose]:checked')?.value;
-    const teach = p === 'การเรียนการสอน';
-    $('courseLbl').innerHTML = (teach ? 'รหัสและชื่อรายวิชา' : 'ชื่อกิจกรรม / โครงการ') + ' <span class="req">*</span>';
-    $('fCourse').placeholder = teach ? 'เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1' : 'เช่น อบรมเชิงปฏิบัติการการคัดแยกผู้ป่วย';
-    $('levelWrap').classList.toggle('hidden-v', !teach);
+    $('levelWrap').classList.toggle('hidden-v', p !== 'การเรียนการสอน');
     crsSync();
 }
 const isMulti = () => { const a = $('fDate').value, b = $('fDateEnd').value; return !!(a && b && b > a); };
@@ -754,8 +754,32 @@ function crsManual(on) {
     CRS.manual = on; if (on) $('fCourse').value = ''; else crsPick();
     crsSync(); if (on) $('fCourse').focus();
 }
+/* ชื่อช่อง / หัวกรอบ / ตัวอย่าง ให้ตรงกับจุดประสงค์ที่เลือก */
+const ACT_L = {
+    'การเรียนการสอน': ['รหัสและชื่อรายวิชา', 'เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1', 'พิมพ์รายวิชาเอง', 'ขึ้นต้นด้วยรหัสวิชา ตามด้วยชื่อวิชา', 'fa-keyboard', 'รายวิชา'],
+    'อบรม / สาธิต': ['ชื่อโครงการอบรม / สาธิต', 'เช่น อบรมเชิงปฏิบัติการการคัดแยกผู้ป่วย', 'ข้อมูลโครงการอบรม / สาธิต', 'อบรม สาธิต ศึกษาดูงาน', 'fa-chalkboard-user', 'โครงการอบรม / สาธิต'],
+    'วิจัย': ['ชื่อโครงการวิจัย', 'เช่น ผลของการใช้ VR ต่อทักษะการพยาบาล', 'ข้อมูลโครงการวิจัย', 'เก็บข้อมูล / ทดลอง', 'fa-flask', 'โครงการวิจัย'],
+    'กิจกรรมอื่น': ['ชื่อกิจกรรม', 'เช่น กิจกรรมแนะแนวการศึกษา', 'ข้อมูลกิจกรรม', 'ระบุชื่อกิจกรรมที่ใช้แว่น', 'fa-ellipsis', 'ชื่อกิจกรรม']
+};
+const actL = () => ACT_L[document.querySelector('input[name=purpose]:checked')?.value] || ACT_L['กิจกรรมอื่น'];
+function actHead() {
+    const L = actL();
+    $('courseLbl').innerHTML = esc(L[0]) + ' <span class="req">*</span>'; $('fCourse').placeholder = L[1];
+    $('actT').textContent = L[2]; $('actS').textContent = L[3]; $('actIc').className = 'fas ' + L[4];
+    courseHint();
+}
+/* พิมพ์รายวิชาเอง: ต้องขึ้นต้นด้วยรหัสวิชา ตามด้วยชื่อวิชา (ใช้นับสิทธิ์ขอเร่งด่วนต่อรายวิชา) */
+const CODE_RE = /^\s*[A-Za-zก-๙]{2,8}\s*-?\s*\d{3,4}\S*\s+\S/;
+function courseHint() {
+    const h = $('courseHint'); if (!h) return;
+    const v = $('fCourse').value.trim();
+    if (!(crsTeach() && CRS.manual) || !v) { h.textContent = crsTeach() && CRS.manual ? 'ตัวอย่าง RANS 202 การพยาบาลเด็ก' : ''; h.style.color = ''; return; }
+    const ok = CODE_RE.test(v), m = /^\s*([A-Za-zก-๙]{2,8}\s*-?\s*\d{3,4})/.exec(v);
+    h.textContent = ok ? '✓ รหัสวิชา: ' + m[1].toUpperCase().replace(/\s*-?\s*(\d)/, ' $1') : '✗ ต้องขึ้นต้นด้วยรหัสวิชา ตามด้วยชื่อวิชา เช่น RANS 202 การพยาบาลเด็ก';
+    h.style.color = ok ? '#047857' : '#B91C1C';
+}
 function crsSync() {
-    const t = crsTeach();
+    const t = crsTeach(); actHead();
     $('crsBox').classList.toggle('hidden-v', !t);
     $('courseRow').classList.toggle('hidden-v', t && !CRS.manual);
     $('levelWrap').classList.add('hidden-v');
@@ -774,6 +798,7 @@ function crsCheck() {
     if (cGrad(l) && !$('cGDept').value) return 'กรุณาเลือกสาขาวิชาการพยาบาล';
     if (cNeedPT(l) && !document.querySelector('input[name=cPT]:checked')) return 'กรุณาเลือกประเภทภาคการศึกษา (ภาคปกติ / ภาคพิเศษ)';
     if (!CRS.manual && !$('cCourse').value) return 'กรุณาเลือกรายวิชา หรือกด "พิมพ์รหัสและชื่อวิชาเอง"';
+    if (CRS.manual && $('fCourse').value.trim() && !CODE_RE.test($('fCourse').value)) return 'กรุณาพิมพ์รหัสวิชาตามด้วยชื่อวิชา\nเช่น RANS 202 การพยาบาลเด็ก';
     return '';
 }
 function crsData() {
@@ -899,7 +924,7 @@ function wzSummary() {
         row('หน่วยงาน', who === 'ภายนอก' ? $('fOrg').value.trim() : '') + row('หนังสือขอยืม', who === 'ภายนอก' && $('fLetterFile').files[0] ? $('fLetterFile').files[0].name : '') +
         ($('fUrgent').checked && INFO && $('fDate').value < INFO.minDate ? row('⚡ ขอเร่งด่วน', $('fUrgReason').value.trim()) : '') + row('วันที่ใช้ / รับ', thD($('fDate').value)) + row('วันที่คืน', isMulti() ? thD($('fDateEnd').value) : 'วันเดียวกัน') + row(isMulti() ? 'เวลารับ–คืน' : 'เวลา', s + '–' + e + ' น.') +
         row('สถานที่รับ-คืน', place) + (off ? row('นำไปใช้นอกสถานที่', $('fOffPlace').value.trim() + ' · ผู้รับผิดชอบ ' + $('fResp').value.trim() + ' ' + $('fRespPhone').value.trim()) : row('ห้อง', $('fRoom').value.trim())) +
-        row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row('รายวิชา / กิจกรรม', $('fCourse').value.trim()) + (crsTeach() ? row('ระดับการศึกษา', crsInfoText()) : '') +
+        row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row(actL()[5], $('fCourse').value.trim()) + (crsTeach() ? row('ระดับการศึกษา', crsInfoText()) : '') +
         row('เรื่องที่ใช้', [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value).join(', ')) +
         row('จำนวนแว่น', $('fCount').value + ' อัน · ผู้เข้าร่วม ' + $('fPpl').value + ' คน') + (($('fSetup').checked || $('fSupport').checked) ? row('บริการเสริม', [$('fSetup').checked ? 'ติดตั้งก่อนเริ่ม 30 นาที' : '', $('fSupport').checked ? 'เจ้าหน้าที่ช่วยระหว่างใช้งาน' : ''].filter(Boolean).join(' · ')) : '') + row('รายละเอียดเพิ่มเติม', $('fExtra').value.trim());
 }
