@@ -342,7 +342,8 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
             <div id="urgBox" class="hidden-v mt-3">
                 <div class="urg-cond"><div class="urg-ct"><i class="fas fa-triangle-exclamation"></i> เงื่อนไขการขอเร่งด่วน (โปรดอ่านก่อนส่ง)</div><ol>
                     <li>เลือกวันรับแว่นได้เร็วสุด <b>ล่วงหน้า 1 วันทำการ</b></li>
-                    <li>ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่ออีเมล ต่อปีการศึกษา</b> (นับตั้งแต่ 1 ส.ค.) ระบบจะแจ้งสิทธิ์คงเหลือในหน้าตรวจทาน</li>
+                    <li>ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อรายวิชา ต่อปีการศึกษา</b> นับรวมทุกคนที่จองให้วิชานั้น (นับตั้งแต่ 1 ส.ค.) ระบบจะแจ้งสิทธิ์คงเหลือในหน้าตรวจทาน</li>
+                    <li>กิจกรรมที่ไม่ใช่รายวิชา (อบรม / วิจัย / อื่น ๆ) <b>นับต่ออีเมลผู้จอง</b></li>
                     <li>คำขอที่ผู้จองยกเลิกเอง <b>นับเป็น 1 ครั้ง</b> · คำขอที่เจ้าหน้าที่ไม่อนุมัติ ไม่นับ</li>
                     <li>ต้อง <b>ระบุเหตุผล</b> และ <b>รอเจ้าหน้าที่อนุมัติ</b> ไม่รับประกันว่าจะมีแว่นหรือเตรียมได้ทัน</li>
                 </ol></div>
@@ -781,6 +782,7 @@ function crsData() {
     return { acadYear: $('cYear').value, sem: $('cSem').value, yearLv: cBach(l) ? ($('cYL').value ? 'ชั้นปีที่ ' + $('cYL').value : '') : (cNeedPT(l) ? pt : ''),
         dept: cBach(l) ? $('cBDept').value : (cGrad(l) ? $('cGDept').value : ''), courseId: CRS.manual ? '' : $('cCourse').value };
 }
+function crsCode() { const c = crsData().courseId; if (c) return c; const m = /^\s*([A-Za-zก-๙]{2,8}\s*-?\s*\d{3,4})/.exec($('fCourse').value); return m ? m[1] : $('fCourse').value.trim(); }
 function crsInfoText() { const d = crsData(); return [$('cLevel').value, d.yearLv, d.dept, d.acadYear ? 'ปีการศึกษา ' + d.acadYear + '/' + d.sem : ''].filter(Boolean).join(' · '); }
 
 /* ---------- ตัวเลือกวันที่ แบบ วัน/เดือน/พ.ศ. (แทน input date ของเบราว์เซอร์ที่แสดง ค.ศ. แบบ เดือน/วัน) ---------- */
@@ -911,13 +913,14 @@ function urgQuotaShow() {
     box.className = 'mb-3 p-3 rounded-xl border text-sm'; box.style.cssText = 'background:#FFF4EC;border-color:#F3B48A;color:#7C2D12';
     box.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> กำลังตรวจสิทธิ์ขอเร่งด่วน...';
     google.script.run.withSuccessHandler(q => {
-        const used = num(q.used), max = num(q.max), left = max - used - 1;
+        const used = num(q.used), max = num(q.max), left = max - used - 1, byC = q.by === 'course', who = byC ? 'รายวิชา ' + esc(crsCode()) : 'อีเมลนี้';
         if (used >= max) {
             box.style.cssText = 'background:#FEF2F2;border-color:#FCA5A5;color:#991B1B';
-            box.innerHTML = `<b>⚡ ใช้สิทธิ์ขอเร่งด่วนครบ ${max} ครั้งแล้ว</b> ในปีการศึกษา ${num(q.year)} (นับตั้งแต่ ${esc(q.since)})<br>ส่งแบบเร่งด่วนไม่ได้ กรุณาย้อนกลับไปเลือกวันที่ล่วงหน้าอย่างน้อย ${num(INFO.leadDays)} วันทำการ หรือติดต่อเจ้าหน้าที่`;
+            box.innerHTML = `<b>⚡ ${who} ใช้สิทธิ์ขอเร่งด่วนครบ ${max} ครั้งแล้ว</b> ในปีการศึกษา ${num(q.year)} (นับตั้งแต่ ${esc(q.since)}${byC ? ' รวมทุกผู้จอง' : ''})<br>ส่งแบบเร่งด่วนไม่ได้ กรุณาย้อนกลับไปเลือกวันที่ล่วงหน้าอย่างน้อย ${num(INFO.leadDays)} วันทำการ หรือติดต่อเจ้าหน้าที่`;
             if (sendBtn) sendBtn.disabled = true;
-        } else box.innerHTML = `<b>⚡ ขอเร่งด่วน: ครั้งนี้เป็นครั้งที่ ${used + 1} จาก ${max}</b> ของปีการศึกษา ${num(q.year)}<br>หลังส่งคำขอนี้ จะเหลือสิทธิ์ขอเร่งด่วนอีก <b>${left}</b> ครั้ง (ไม่นับคำขอที่เจ้าหน้าที่ไม่อนุมัติ)`;
-    }).withFailureHandler(() => { box.innerHTML = '⚡ ขอเร่งด่วนได้ไม่เกิน 3 ครั้งต่ออีเมลต่อปีการศึกษา'; }).urgentQuota(email);
+        } else box.innerHTML = `<b>⚡ ขอเร่งด่วน${byC ? ': ' + who + ' —' : ':'} ครั้งนี้เป็นครั้งที่ ${used + 1} จาก ${max}</b> ของปีการศึกษา ${num(q.year)}<br>${byC ? 'นับรวมทุกผู้จองของรายวิชานี้ · หลังส่งคำขอนี้ รายวิชานี้' : 'หลังส่งคำขอนี้'} จะเหลือสิทธิ์ขอเร่งด่วนอีก <b>${left}</b> ครั้ง (ไม่นับคำขอที่เจ้าหน้าที่ไม่อนุมัติ)`;
+    }).withFailureHandler(() => { box.innerHTML = '⚡ ขอเร่งด่วนได้ไม่เกิน 3 ครั้งต่อรายวิชา (กิจกรรมอื่นต่ออีเมล) ต่อปีการศึกษา'; })
+        .urgentQuota(email, document.querySelector('input[name=purpose]:checked')?.value || '', $('fCourse').value.trim(), crsData().courseId || '');
 }
 function submitBook() {
     const ext = document.querySelector('input[name=who]:checked').value === 'ภายนอก';
