@@ -318,6 +318,11 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
 .prep { background: #F6F5FB; border: 1.5px solid #E7E5F2; border-radius: 16px; padding: 14px 16px; font-size: .88rem; color: #33354A; }
 .prep-t { font-weight: 700; color: #0B1A8C; margin-bottom: 6px; } .prep-t i { color: #EA580C; }
 .prep ul { margin: 0; padding: 0; list-style: none; } .prep li { margin: 4px 0; display: flex; gap: 8px; align-items: baseline; } .prep li i { width: 16px; color: #0B1A8C; flex: none; text-align: center; }
+
+/* ===== รอบ 16: จองหลายวัน ===== */
+.mdrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: start; background: #fff; border: 1.5px solid #E7E5F2; border-radius: 14px; padding: 8px; }
+.mdrow .mdt { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; min-width: 0; } .mdrow .mdt.hidden-v { display: none !important; }
+.mdrow .mdh { grid-column: 1 / -1; margin: 0; } .mdrow .inp { min-width: 0; width: 100%; box-sizing: border-box; } .mdrow .mdx { min-height: 48px; padding: 0 14px; color: #B91C1C; }
 @media print { .sidebar, .topbar, .botnav { display: none !important; } .appmain { margin: 0; padding: 0; } }
 </style>
 </head>
@@ -362,6 +367,13 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
                 </ol></div>
                 <label class="lbl">เหตุผลที่ขอเร่งด่วน <span class="req">*</span></label><textarea id="fUrgReason" class="inp" rows="2" maxlength="300" placeholder="เช่น ได้รับมอบหมายสอนแทนกะทันหัน / ตารางเรียนเปลี่ยน"></textarea></div>
             <div id="customT" class="hidden-v fgrid2 mt-3"><div><label class="lbl" id="lblStart">เวลาเริ่ม</label><input type="time" id="fStart" class="inp" value="09:00" min="08:00" max="16:00" onchange="checkAvail()"></div><div><label class="lbl" id="lblEnd">เวลาสิ้นสุด</label><input type="time" id="fEnd" class="inp" value="12:00" min="08:00" max="16:00" onchange="checkAvail()"></div></div>
+            <div class="mt-3"><label class="chk" id="mdChk"><input type="checkbox" id="fMulti" onchange="mdToggle()"><span class="chki"><i class="fas fa-calendar-plus"></i></span><span><b>ขอใช้หลายวัน (ไม่ต่อเนื่อง)</b><br><small>เช่น ทุกวันพฤหัส 10, 17, 24 ธ.ค. · เวลาเดียวกันหรือคนละเวลา · สูงสุด 10 วันในการจองครั้งเดียว</small></span></label></div>
+            <div id="mdBox" class="hidden-v mt-3 p-4 rounded-2xl" style="background:#F6F5FB;border:1.5px solid #E7E5F2">
+                <div class="text-sm font-semibold mb-1" style="color:#0B1A8C">วันที่ใช้เพิ่มเติม</div>
+                <div class="hint" style="margin:0 0 8px">วันแรกคือวันรับแว่นด้านบน · เพิ่มวันอื่นได้อีกไม่เกิน 9 วัน · ระบบตรวจแว่นว่างทีละวัน</div>
+                <div id="mdList" class="grid gap-2"></div>
+                <button type="button" class="btn btn-g mt-2 text-sm" id="mdAddBtn" onclick="mdAdd()"><i class="fas fa-plus"></i> เพิ่มวัน</button>
+            </div>
         </section>
         <section class="sec">
             <div class="sech"><span class="seci"><i class="fas fa-location-dot"></i></span><div><div class="sect">สถานที่</div><div class="secs">สถานที่รับ–คืนแว่นและห้องที่ใช้</div></div></div>
@@ -690,7 +702,7 @@ function urgentChange() {
     $('minTxt').textContent = 'จองได้ตั้งแต่ ' + (u ? INFO.minDateUrgentTh + ' (เร่งด่วน)' : INFO.minDateTh) + ' เป็นต้นไป';
     if ($('fDate').value && $('fDate').value < min) { $('fDate').value = ''; $('fDateEnd').value = ''; }
 }
-function dateChange() { const a = $('fDate').value; $('fDateEnd').min = a || (INFO ? INFO.minDate : ''); if ($('fDateEnd').value && $('fDateEnd').value < a) $('fDateEnd').value = ''; syncSlot(); checkAvail(); }
+function dateChange() { const a = $('fDate').value; document.querySelectorAll('[id^=mdD]').forEach(x => { if (x.tagName === 'INPUT') x.min = a || $('fDate').min; }); $('fDateEnd').min = a || (INFO ? INFO.minDate : ''); if ($('fDateEnd').value && $('fDateEnd').value < a) $('fDateEnd').value = ''; syncSlot(); checkAvail(); }
 function endChange() { syncSlot(); checkAvail(); }
 function slotChange() { syncSlot(); checkAvail(); }
 function whoChange() {
@@ -700,6 +712,39 @@ function whoChange() {
 }
 function offChange() { const on = $('fOff').checked; $('offWrap').classList.toggle('hidden-v', !on); $('roomWrap').classList.toggle('hidden-v', on); }
 function placeChange() { $('placeOtherWrap').classList.toggle('hidden-v', $('fPlace').value !== 'อื่นๆ'); checkAvail(); }
+/* ---------- จองหลายวัน (ไม่ต่อเนื่อง) ---------- */
+let MD_N = 0;
+const MD_SLOT = '<option value="same">เวลาเดียวกับวันแรก</option><option value="08:00-12:00">ช่วงเช้า 08:00–12:00 น.</option><option value="13:00-16:00">ช่วงบ่าย 13:00–16:00 น.</option><option value="08:00-16:00">ทั้งวัน 08:00–16:00 น.</option><option value="custom">กำหนดเวลาเอง</option>';
+function mdToggle() {
+    const on = $('fMulti').checked;
+    $('mdBox').classList.toggle('hidden-v', !on); $('fDateEnd').parentNode.classList.toggle('hidden-v', on);
+    if (on) { $('fDateEnd').value = ''; syncSlot(); if (!$('mdList').children.length) mdAdd(); }
+}
+function mdAdd() {
+    if ($('mdList').children.length >= 9) return msg('จองได้สูงสุด 10 วันต่อครั้ง (วันแรก + อีก 9 วัน)');
+    const i = ++MD_N, row = document.createElement('div');
+    row.className = 'mdrow'; row.id = 'md' + i;
+    row.innerHTML = `<div class="mdd"><input type="date" id="mdD${i}" class="inp" onchange="mdCheck(${i})"></div><select id="mdS${i}" class="inp" onchange="mdSlot(${i})">${MD_SLOT}</select>` +
+        `<button type="button" class="btn btn-g mdx" aria-label="ลบวันนี้" onclick="mdDel(${i})"><i class="fas fa-trash"></i></button>` +
+        `<span id="mdT${i}" class="hidden-v mdt"><input type="time" id="mdA${i}" class="inp" value="09:00" min="08:00" max="16:00" onchange="mdCheck(${i})"><input type="time" id="mdB${i}" class="inp" value="12:00" min="08:00" max="16:00" onchange="mdCheck(${i})"></span><div class="hint mdh" id="mdH${i}"></div>`;
+    $('mdList').appendChild(row);
+    $('mdD' + i).min = $('fDate').min; thDateInit('mdD' + i, 'work');
+}
+function mdDel(i) { const r = $('md' + i); if (r) r.remove(); if (!$('mdList').children.length) { $('fMulti').checked = false; mdToggle(); } }
+function mdSlot(i) { $('mdT' + i).classList.toggle('hidden-v', $('mdS' + i).value !== 'custom'); mdCheck(i); }
+function mdTimes(i) { const v = $('mdS' + i).value; return v === 'same' ? times() : v === 'custom' ? [$('mdA' + i).value, $('mdB' + i).value] : v.split('-'); }
+function mdData() {
+    if (!$('fMulti').checked) return [];
+    return [...$('mdList').children].map(r => { const i = r.id.slice(2), [s, e] = mdTimes(i); return { i: i, date: $('mdD' + i).value, start: s, end: e }; });
+}
+function mdCheck(i) {
+    const d = $('mdD' + i).value, [s, e] = mdTimes(i), h = $('mdH' + i), pl = $('fPlace').value;
+    if (!d) { h.textContent = ''; return; }
+    if (!s || !e || s >= e) { h.textContent = '✗ เวลาไม่ถูกต้อง'; h.style.color = '#B91C1C'; return; }
+    h.textContent = 'กำลังตรวจแว่นว่าง...'; h.style.color = '';
+    google.script.run.withSuccessHandler(r => { if ($('mdD' + i) && $('mdD' + i).value === d) { const ok = num(r.available) >= num($('fCount').value || 1); h.textContent = (ok ? '✓ ว่าง ' : '✗ ว่างเพียง ') + num(r.available) + ' อัน'; h.style.color = ok ? '#047857' : '#B91C1C'; } })
+        .withFailureHandler(() => { h.textContent = ''; }).getInfo(d, s, e, pl, '');
+}
 function times() { const s = $('fSlot').value; return (isMulti() || s === 'custom') ? [$('fStart').value, $('fEnd').value] : s.split('-'); }
 function checkAvail() {
     const d = $('fDate').value, [s, e] = times(), pl = $('fPlace').value;
@@ -933,6 +978,16 @@ function wzCheck(n) {
         if ($('fUrgent').checked && $('fUrgReason').value.trim().length < 5) return bad('กรุณาระบุเหตุผลที่ขอเร่งด่วน');
         if (!s || !e) return bad('กรุณาระบุเวลา');
         if (!isMulti() && s >= e) return bad('เวลาสิ้นสุดต้องหลังเวลาเริ่ม');
+        if ($('fMulti').checked) {
+            const md = mdData(), seen = { [$('fDate').value]: 1 };
+            if (!md.length) return bad('กรุณาเพิ่มวันที่ใช้เพิ่มเติม หรือยกเลิกการติ๊ก "ขอใช้หลายวัน"');
+            for (const x of md) {
+                if (!x.date) return bad('กรุณาเลือกวันที่ใช้เพิ่มเติมให้ครบทุกแถว');
+                if (seen[x.date]) return bad('เลือกวันที่ซ้ำ: ' + thD(x.date)); seen[x.date] = 1;
+                if (x.date < $('fDate').value) return bad('วันที่ใช้เพิ่มเติมต้องอยู่หลังวันรับแว่นวันแรก (' + thD(x.date) + ')');
+                if (!x.start || !x.end || x.start >= x.end) return bad('เวลาของวันที่ ' + thD(x.date) + ' ไม่ถูกต้อง');
+            }
+        }
         if (!$('fPlace').value) return bad('กรุณาเลือกสถานที่ใช้ / รับ-คืนแว่น');
         if ($('fPlace').value === 'อื่นๆ' && !$('fPlaceOther').value.trim()) return bad('กรุณาระบุสถานที่ใช้งาน (อื่นๆ)');
         if (off) {
@@ -959,7 +1014,7 @@ function wzSummary() {
     const row = (k, v) => v ? `<div class="flex gap-2"><span class="w-36 shrink-0 text-slate-500">${k}</span><span class="font-semibold">${esc(v)}</span></div>` : '';
     $('wzSum').innerHTML = row('ผู้ยืม', $('fName').value.trim() + ' (' + who + ')') + row('อีเมล / โทร', $('fEmail').value.trim() + ($('emSuffix').classList.contains('hidden-v') ? '' : '@mahidol.ac.th') + ' · ' + $('fPhone').value.trim()) +
         row('หน่วยงาน', who === 'ภายนอก' ? $('fOrg').value.trim() : '') + row('หนังสือขอยืม', who === 'ภายนอก' && $('fLetterFile').files[0] ? $('fLetterFile').files[0].name : '') +
-        ($('fUrgent').checked && INFO && $('fDate').value < INFO.minDate ? row('⚡ ขอเร่งด่วน', $('fUrgReason').value.trim()) : '') + row('วันที่ใช้ / รับ', thD($('fDate').value)) + row('วันที่คืน', isMulti() ? thD($('fDateEnd').value) : 'วันเดียวกัน') + row(isMulti() ? 'เวลารับ–คืน' : 'เวลา', s + '–' + e + ' น.') +
+        ($('fUrgent').checked && INFO && $('fDate').value < INFO.minDate ? row('⚡ ขอเร่งด่วน', $('fUrgReason').value.trim()) : '') + row('วันที่ใช้ / รับ', thD($('fDate').value)) + row('วันที่คืน', isMulti() ? thD($('fDateEnd').value) : 'วันเดียวกัน') + row(isMulti() ? 'เวลารับ–คืน' : 'เวลา', s + '–' + e + ' น.') + (mdData().length ? row('วันที่ใช้เพิ่มเติม', mdData().map(x => thD(x.date) + ' ' + x.start + '–' + x.end + ' น.').join(' · ') + ' (รวม ' + (mdData().length + 1) + ' วัน)') : '') +
         row('สถานที่รับ-คืน', place) + (off ? row('นำไปใช้นอกสถานที่', $('fOffPlace').value.trim() + ' · ผู้รับผิดชอบ ' + $('fResp').value.trim() + ' ' + $('fRespPhone').value.trim()) : row('ห้อง', $('fRoom').value.trim())) +
         row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row(actL()[5], $('fCourse').value.trim()) + (document.querySelector('input[name=purpose]:checked')?.value === 'วิจัย' ? row($('fEthic').value.trim() ? 'เลขรับรองจริยธรรม' : 'หัวหน้าโครงการ', $('fEthic').value.trim() || piEmail()) : '') + (crsTeach() ? row('ระดับการศึกษา', crsInfoText()) : '') +
         row('เรื่องที่ใช้', [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value).join(', ')) +
@@ -999,14 +1054,14 @@ function submitBookNow(letter) {
         purpose: document.querySelector('input[name=purpose]:checked')?.value || '', course: $('fCourse').value.trim(), level: $('fLevel').value,
         date: $('fDate').value, start: s, end: e, place: $('fPlace').value, placeOther: $('fPlaceOther').value.trim(), room: $('fRoom').value.trim(),
         topics: [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value), count: $('fCount').value, participants: $('fPpl').value,
-        roomBooked: true, ethic: $('fEthic').value.trim(), pi: piEmail(), ...crsData(), extra: $('fExtra').value.trim(), urgent: $('fUrgent').checked, setup: true, support: false, urgentReason: $('fUrgReason').value.trim(), hp: ($('fHp') || {}).value || '' };
+        roomBooked: true, ethic: $('fEthic').value.trim(), pi: piEmail(), extraDates: mdData().map(x => ({ date: x.date, start: x.start, end: x.end })), ...crsData(), extra: $('fExtra').value.trim(), urgent: $('fUrgent').checked, setup: true, support: false, urgentReason: $('fUrgReason').value.trim(), hp: ($('fHp') || {}).value || '' };
     if (!em) return msg(ext ? 'กรุณากรอกอีเมล' : 'กรุณากรอกอีเมลมหาวิทยาลัย');
     busy(true, 'กำลังส่งคำขอจอง...');
     call('submitBooking', [data], r => {
         try { localStorage.setItem('vrBooker', JSON.stringify({ n: data.name, e: em, p: data.phone })); } catch (x) {}
         try { if (data.purpose !== 'การเรียนการสอน' && data.course) { const P = JSON.parse(localStorage.getItem('vrProj') || '{}'), l = (P[data.purpose] || []).filter(x => x !== data.course); l.unshift(data.course); P[data.purpose] = l.slice(0, 20); localStorage.setItem('vrProj', JSON.stringify(P)); } } catch (x) {}
-        msg(`ส่งคำขอจองเรียบร้อยแล้ว\nวันที่ใช้ ${r.date} เวลา ${r.start}–${r.end} น. จำนวน ${r.count} อัน\n\nระบบส่งอีเมลยืนยันไปที่ ${data.email}\nเจ้าหน้าที่จะแจ้งผลการอนุมัติทางอีเมล`, true);
-        ['fCourse', 'fEthic', 'fPI', 'fRoom', 'fExtra', 'fDate', 'fDateEnd', 'fOffPlace', 'fResp', 'fRespPhone'].forEach(id => $(id).value = ''); $('fLiab').checked = false; $('fOff').checked = false; $('fLetterFile').value = ''; $('letterInfo').textContent = ''; offChange(); syncSlot(); wz = 4; wzGo(1); $('availBox').innerHTML = '';
+        msg(`ส่งคำขอจองเรียบร้อยแล้ว\n${num(r.n) > 1 ? 'จองหลายวัน รวม ' + num(r.n) + ' วัน: ' + r.set : 'วันที่ใช้ ' + r.date + ' เวลา ' + r.start + '–' + r.end + ' น.'} จำนวน ${r.count} อันต่อวัน\n\nระบบส่งอีเมลยืนยันไปที่ ${data.email}\nเจ้าหน้าที่จะแจ้งผลการอนุมัติทางอีเมล`, true);
+        ['fCourse', 'fEthic', 'fPI', 'fRoom', 'fExtra', 'fDate', 'fDateEnd', 'fOffPlace', 'fResp', 'fRespPhone'].forEach(id => $(id).value = ''); $('fLiab').checked = false; $('fOff').checked = false; $('fLetterFile').value = ''; $('letterInfo').textContent = ''; $('mdList').innerHTML = ''; $('fMulti').checked = false; mdToggle(); offChange(); syncSlot(); wz = 4; wzGo(1); $('availBox').innerHTML = '';
         document.querySelectorAll('input[name=topic]').forEach(x => x.checked = false);
     }, true);
 }
