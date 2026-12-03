@@ -305,6 +305,19 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
 .upt { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
 .upm { font-weight: 600; font-size: .86rem; color: #14152B; } .ups { font-size: .78rem; color: #55586E; }
 .upg { color: #047857; } .upr { color: #B91C1C; }
+
+/* ===== รอบ 15: ช่องติ๊กชัดเจน · เงื่อนไขเร่งด่วน · การเตรียมของเจ้าหน้าที่ ===== */
+.chk { border-style: dashed; border-color: #F3B48A; }
+.chk::before { content: ''; width: 24px; height: 24px; border: 2px solid #EA580C; border-radius: 7px; background: #fff; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 15px; }
+.chk::after { content: 'แตะเพื่อติ๊ก'; margin-left: auto; font-size: .72rem; font-weight: 600; color: #C2410C; white-space: nowrap; padding-left: 8px; }
+.chk:has(input:checked) { border-style: solid; border-color: #16A34A; background: #F0FDF4; }
+.chk:has(input:checked)::before { content: '✓'; background: #16A34A; border-color: #16A34A; }
+.chk:has(input:checked)::after { content: 'ติ๊กแล้ว'; color: #15803D; }
+.chk:has(input:checked) .chki { background: #16A34A; }
+.urg-cond li.urg-must { color: #991B1B; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.prep { background: #F6F5FB; border: 1.5px solid #E7E5F2; border-radius: 16px; padding: 14px 16px; font-size: .88rem; color: #33354A; }
+.prep-t { font-weight: 700; color: #0B1A8C; margin-bottom: 6px; } .prep-t i { color: #EA580C; }
+.prep ul { margin: 0; padding: 0; list-style: none; } .prep li { margin: 4px 0; display: flex; gap: 8px; align-items: baseline; } .prep li i { width: 16px; color: #0B1A8C; flex: none; text-align: center; }
 @media print { .sidebar, .topbar, .botnav { display: none !important; } .appmain { margin: 0; padding: 0; } }
 </style>
 </head>
@@ -340,12 +353,12 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
             </div>
             <label class="urg mt-3" id="urgWrap"><input type="checkbox" id="fUrgent" onchange="urgentChange()"><span class="urg-ic"><i class="fas fa-bolt"></i></span><span class="urg-tx"><b>ต้องการใช้เร็วกว่า <span class="js-lead">7</span> วันทำการ? กดเพื่อ “ขอเร่งด่วน”</b><small class="urg-off">มีเงื่อนไขและจำกัดสิทธิ์ · กดเพื่อดูรายละเอียด</small><small class="urg-on">เปิดใช้การขอเร่งด่วนแล้ว · กดอีกครั้งเพื่อยกเลิก</small></span><span class="urg-sw" aria-hidden="true"><span></span></span></label>
             <div id="urgBox" class="hidden-v mt-3">
-                <div class="urg-cond"><div class="urg-ct"><i class="fas fa-triangle-exclamation"></i> เงื่อนไขการขอเร่งด่วน (โปรดอ่านก่อนส่ง)</div><ol>
+                <div class="urg-cond"><div class="urg-ct"><i class="fas fa-triangle-exclamation"></i> เงื่อนไขการขอเร่งด่วน<span id="urgFor"></span> (โปรดอ่านก่อนส่ง)</div><ol>
                     <li>เลือกวันรับแว่นได้เร็วสุด <b>ล่วงหน้า 1 วันทำการ</b></li>
-                    <li>ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อรายวิชา ต่อปีการศึกษา</b> นับรวมทุกคนที่จองให้วิชานั้น (นับตั้งแต่ 1 ส.ค.) ระบบจะแจ้งสิทธิ์คงเหลือในหน้าตรวจทาน</li>
-                    <li>กิจกรรมที่ไม่ใช่รายวิชา (อบรม / วิจัย / อื่น ๆ) <b>นับต่ออีเมลผู้จอง</b></li>
+                    <li id="urgLi2">ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อรายวิชา ต่อปีการศึกษา</b> นับรวมทุกคนที่จองให้วิชานั้น (นับตั้งแต่ 1 ส.ค.) ระบบจะแจ้งสิทธิ์คงเหลือในหน้าตรวจทาน</li>
+                    <li id="urgLi3">ผู้สอนทุกคนในรายวิชาเดียวกัน <b>ใช้สิทธิ์ร่วมกัน</b></li>
                     <li>คำขอที่ผู้จองยกเลิกเอง <b>นับเป็น 1 ครั้ง</b> · คำขอที่เจ้าหน้าที่ไม่อนุมัติ ไม่นับ</li>
-                    <li>ต้อง <b>ระบุเหตุผล</b> และ <b>รอเจ้าหน้าที่อนุมัติ</b> ไม่รับประกันว่าจะมีแว่นหรือเตรียมได้ทัน</li>
+                    <li class="urg-must">ต้องระบุเหตุผล และรอเจ้าหน้าที่อนุมัติ ไม่รับประกันว่าจะมีแว่นหรือเตรียมได้ทัน</li>
                 </ol></div>
                 <label class="lbl">เหตุผลที่ขอเร่งด่วน <span class="req">*</span></label><textarea id="fUrgReason" class="inp" rows="2" maxlength="300" placeholder="เช่น ได้รับมอบหมายสอนแทนกะทันหัน / ตารางเรียนเปลี่ยน"></textarea></div>
             <div id="customT" class="hidden-v fgrid2 mt-3"><div><label class="lbl" id="lblStart">เวลาเริ่ม</label><input type="time" id="fStart" class="inp" value="09:00" min="08:00" max="16:00" onchange="checkAvail()"></div><div><label class="lbl" id="lblEnd">เวลาสิ้นสุด</label><input type="time" id="fEnd" class="inp" value="12:00" min="08:00" max="16:00" onchange="checkAvail()"></div></div>
@@ -355,10 +368,9 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
             <div class="fgrid2">
                 <div><label class="lbl">สถานที่ใช้ / รับ-คืนแว่น <span class="req">*</span></label><select id="fPlace" class="inp" onchange="placeChange()"></select></div>
                 <div id="placeOtherWrap" class="hidden-v"><label class="lbl">ระบุสถานที่</label><input id="fPlaceOther" class="inp"></div>
-                <div id="roomWrap"><label class="lbl">ห้องที่ใช้ <span class="req">*</span></label><input id="fRoom" class="inp" placeholder="เช่น ห้อง 401 อาคารเรียนรวม"></div>
+                <div id="roomWrap"><label class="lbl">ห้องที่ใช้ (ที่จองไว้แล้ว) <span class="req">*</span></label><input id="fRoom" class="inp" placeholder="เช่น ห้อง 401 อาคารเรียนรวม"><div class="hint">กรอกห้องที่จองไว้เรียบร้อยแล้ว</div></div>
             </div>
-            <div class="fgrid2 mt-3">
-                <label class="chk" id="roomOkWrap"><input type="checkbox" id="fRoomOk"><span class="chki"><i class="fas fa-door-open"></i></span><span><b>จองห้องเรียบร้อยแล้ว <span class="req">*</span></b><br><small>ยืนยันว่าจองห้องไว้แล้ว</small></span></label>
+            <div class="mt-3">
                 <label class="chk"><input type="checkbox" id="fOff" onchange="offChange()"><span class="chki"><i class="fas fa-truck"></i></span><span><b>นำแว่นออกนอกสถานที่</b><br><small>ใช้นอกวิทยาเขต / นอกอาคารของคณะ</small></span></label>
             </div>
         <div id="offWrap" class="hidden-v mb-3 p-4 rounded-xl bg-amber-50 border border-amber-200">
@@ -367,7 +379,7 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
                 <div class="md:col-span-2"><label class="lbl">ผู้รับผิดชอบแว่นระหว่างยืม <span class="req">*</span></label><input id="fResp" class="inp" placeholder="ชื่อ-นามสกุล"></div>
                 <div><label class="lbl">เบอร์โทรผู้รับผิดชอบ <span class="req">*</span></label><input id="fRespPhone" class="inp"></div>
             </div>
-            <label class="opt"><input type="checkbox" id="fLiab"> ข้าพเจ้ารับผิดชอบกรณีแว่นชำรุดหรือสูญหายระหว่างยืม <span class="req">*</span></label>
+            <label class="chk"><input type="checkbox" id="fLiab"><span class="chki"><i class="fas fa-shield-halved"></i></span><span><b>ข้าพเจ้ารับผิดชอบกรณีแว่นชำรุดหรือสูญหายระหว่างยืม <span class="req">*</span></b></span></label>
         </div>
         </section>
         <div id="availBox" class="text-sm mb-2"></div>
@@ -395,8 +407,13 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
         <section class="sec" id="courseRow">
             <div class="sech"><span class="seci"><i id="actIc" class="fas fa-ellipsis"></i></span><div><div class="sect" id="actT">ข้อมูลกิจกรรม</div><div class="secs" id="actS">ชื่อกิจกรรมที่ใช้แว่น</div></div></div>
             <div class="grid md:grid-cols-3 gap-3">
-            <div class="md:col-span-2"><label class="lbl" id="courseLbl">รหัสและชื่อรายวิชา <span class="req">*</span></label><input id="fCourse" class="inp" placeholder="เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1" oninput="courseHint()"><div class="hint" id="courseHint"></div></div>
+            <div class="md:col-span-2"><label class="lbl" id="courseLbl">รหัสและชื่อรายวิชา <span class="req">*</span></label><input id="fCourse" class="inp" list="projList" autocomplete="off" placeholder="เช่น RANS 202 การพยาบาลเด็กและวัยรุ่น 1" oninput="courseHint()"><datalist id="projList"></datalist><div class="hint" id="courseHint"></div></div>
             <div id="levelWrap"><label class="lbl">ระดับการศึกษา</label><select id="fLevel" class="inp"><option value="">-- ไม่ระบุ --</option><option>ปริญญาตรี</option><option>ปริญญาโท</option><option>ปริญญาเอก</option><option>ปริญญาตรี inter</option><option>ปริญญาโท inter</option><option>ปริญญาเอก inter</option><option>หลักสูตรระยะสั้น</option></select></div>
+            </div>
+            <div id="resWrap" class="hidden-v fgrid2 mt-3">
+                <div><label class="lbl">เลขรับรองจริยธรรมการวิจัย</label><input id="fEthic" class="inp" maxlength="60" placeholder="เช่น MURA2026/123"></div>
+                <div><label class="lbl">อีเมลหัวหน้าโครงการวิจัย <span class="font-normal text-slate-400">(กรณียังไม่มีเลขรับรอง)</span></label><div class="flex"><input id="fPI" class="inp rounded-r-none" placeholder="เช่น mong.apn"><span class="px-3 flex items-center bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl text-sm text-slate-500">@mahidol.ac.th</span></div></div>
+                <div class="hint md:col-span-2" style="grid-column:1/-1">กรอกอย่างใดอย่างหนึ่ง · มีเลขรับรองแล้วให้กรอกเลขรับรอง · วิทยานิพนธ์ใช้อีเมลนักศึกษาเจ้าของวิทยานิพนธ์ · ใช้นับสิทธิ์ขอเร่งด่วนต่อโครงการ</div>
             </div>
         </section>
                 <h2 class="font-bold text-navy text-lg mb-3">รายละเอียดการใช้</h2>
@@ -406,11 +423,13 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
             <div><label class="lbl">จำนวนแว่นที่ต้องการ <span class="req">*</span></label><input type="number" id="fCount" class="inp" min="1" max="18" value="10"></div>
             <div><label class="lbl">จำนวนผู้เข้าร่วม <span class="req">*</span></label><input type="number" id="fPpl" class="inp" min="1" value="40"></div>
         </div>
-        <div class="lbl mt-2">บริการเสริมจากเจ้าหน้าที่ <span class="font-normal text-slate-400">(เลือกได้ทั้ง 2 ข้อ)</span></div>
-        <div class="fgrid2 mb-4">
-            <label class="chk"><input type="checkbox" id="fSetup"><span class="chki"><i class="fas fa-screwdriver-wrench"></i></span><span><b>ขอให้ติดตั้งก่อนเริ่มใช้งาน</b><br><small>เจ้าหน้าที่เข้าติดตั้งก่อนเวลาเริ่ม 30 นาที</small></span></label>
-            <label class="chk"><input type="checkbox" id="fSupport"><span class="chki"><i class="fas fa-headset"></i></span><span><b>ขอเจ้าหน้าที่ช่วยระหว่างใช้งาน</b><br><small>อยู่ดูแล/แก้ปัญหาแว่นระหว่างกิจกรรม</small></span></label>
-        </div>
+        <div class="prep mb-4"><div class="prep-t"><i class="fas fa-circle-info"></i> สิ่งที่เจ้าหน้าที่ต้องเตรียมก่อนวันใช้ (จึงต้องจองล่วงหน้า)</div><ul>
+            <li><i class="fas fa-battery-full"></i> ชาร์จแว่นและตัวควบคุมให้เต็มทุกเครื่อง (ใช้เวลา 2–3 ชั่วโมง)</li>
+            <li><i class="fas fa-download"></i> ติดตั้งและอัปเดตโปรแกรมตามเรื่องที่เลือก</li>
+            <li><i class="fas fa-pump-soap"></i> ทำความสะอาดแผ่นรองหน้าและเลนส์</li>
+            <li><i class="fas fa-list-check"></i> ตรวจนับและทดสอบการทำงานทุกเครื่อง</li>
+            <li><i class="fas fa-truck"></i> ขนย้ายและ<b>เข้าติดตั้งในห้องก่อนเวลาเริ่ม 30 นาที</b> ทุกการจอง</li>
+        </ul></div>
         <label class="lbl">รายละเอียดเพิ่มเติมถึงเจ้าหน้าที่</label>
         <textarea id="fExtra" class="inp mb-5" rows="3" placeholder="ข้อความอื่น ๆ ถึงเจ้าหน้าที่ (ถ้ามี)"></textarea>
         <h2 class="font-bold text-navy text-lg mb-3 mt-2">ข้อมูลผู้จอง</h2>
@@ -422,7 +441,7 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
         <div id="extNote" class="hidden-v mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm"><i class="fas fa-circle-info mr-1"></i> ผู้ยืมจากภายนอก: ต้องแนบหนังสือขอยืมอย่างเป็นทางการ (PDF) นำฉบับจริงมาแสดงต่อเจ้าหน้าที่ก่อนรับแว่น และต้องรอเจ้าหน้าที่ตรวจสอบ/อนุมัติ</div>
         <div class="grid md:grid-cols-3 gap-3 mb-6">
             <div><label class="lbl">ชื่อ-นามสกุล <span class="req">*</span></label><input id="fName" class="inp" placeholder="เช่น อาจารย์ ดร.สมใจ ใจดี"></div>
-            <div><label class="lbl">อีเมลมหาวิทยาลัย <span class="req">*</span></label><div class="flex"><input id="fEmail" class="inp rounded-r-none" placeholder="ชื่ออีเมล"><span id="emSuffix" class="px-3 flex items-center bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl text-sm text-slate-500">@mahidol.ac.th</span></div></div>
+            <div><label class="lbl">อีเมลมหาวิทยาลัย <span class="req">*</span></label><div class="flex"><input id="fEmail" class="inp rounded-r-none" placeholder="เช่น mong.apn"><span id="emSuffix" class="px-3 flex items-center bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl text-sm text-slate-500">@mahidol.ac.th</span></div></div>
             <div><label class="lbl">เบอร์โทรศัพท์ <span class="req">*</span></label><input id="fPhone" class="inp" placeholder="เบอร์ภายใน หรือมือถือ"></div>
         </div>
         <div id="extWrap" class="hidden-v grid md:grid-cols-3 gap-3 mb-6">
@@ -473,9 +492,9 @@ body { font-family: 'IBM Plex Sans Thai', 'Kanit', sans-serif; background: #F6F5
 <section id="v-track" class="hidden-v">
     <div class="card p-5 md:p-7 max-w-3xl mx-auto">
         <h1 class="text-xl font-bold text-navy mb-1">ตรวจสอบการจอง</h1>
-        <p class="text-sm text-slate-500 mb-4">กรอกอีเมลที่ใช้จอง ระบบจะส่งรหัส OTP 6 หลักไปที่อีเมลนั้น</p>
+        <p class="text-sm text-slate-500 mb-4">กรอกเฉพาะชื่ออีเมลมหาวิทยาลัย (บุคคลภายนอกพิมพ์อีเมลเต็ม) ระบบจะส่งรหัส OTP 6 หลักไปที่อีเมลนั้น</p>
         <label class="lbl">อีเมลที่ใช้จอง</label>
-        <div class="flex gap-2 mb-3"><input id="tEmail" class="inp" placeholder="ชื่ออีเมล@mahidol.ac.th" onkeydown="if(event.key==='Enter')reqOtp()"><button class="btn btn-p whitespace-nowrap" onclick="reqOtp()"><i class="fas fa-paper-plane mr-1"></i>ส่งรหัส OTP</button></div>
+        <div class="flex gap-2 mb-3"><div class="flex flex-1"><input id="tEmail" class="inp rounded-r-none" placeholder="เช่น mong.apn" onkeydown="if(event.key==='Enter')reqOtp()"><span class="px-3 flex items-center bg-slate-100 border border-l-0 border-slate-200 rounded-r-xl text-sm text-slate-500">@mahidol.ac.th</span></div><button class="btn btn-p whitespace-nowrap" onclick="reqOtp()"><i class="fas fa-paper-plane mr-1"></i>ส่งรหัส OTP</button></div>
         <div id="tOtpWrap" class="hidden-v mb-4">
             <label class="lbl">รหัส OTP (ตรวจในอีเมล)</label>
             <div class="flex gap-2"><input id="tOtp" class="inp tracking-widest text-center text-lg" maxlength="6" inputmode="numeric" placeholder="______" onkeydown="if(event.key==='Enter')verOtp()"><button class="btn btn-p whitespace-nowrap" onclick="verOtp()">ยืนยัน</button></div>
@@ -617,7 +636,7 @@ window.PIC = p => /สอน/.test(p) ? 'fa-book-open' : /อบรม|สาธ
 function purDraw(list) {
     const PUR = (list && list.length ? list : PUR_DEF).slice(); if (!PUR.includes('วิจัย')) PUR.splice(Math.max(0, PUR.length - 1), 0, 'วิจัย');
     const box = $('purposeBox'), key = PUR.join('|'); if (box.dataset.k === key) return; box.dataset.k = key;
-    const cur = document.querySelector('input[name=purpose]:checked')?.value, sel = PUR.includes(cur) ? cur : PUR[0];
+    const cur = document.querySelector('input[name=purpose]:checked')?.value, sel = PUR.includes(cur) ? cur : '';
     box.innerHTML = PUR.map(p => `<label class="tile"><input type="radio" name="purpose" value="${esc(p)}" ${p === sel ? 'checked' : ''} onchange="purposeChange()" onclick="purposeChange(); setTimeout(() => wzGo(2), 150)"><span class="ic"><i class="fas ${PIC(p)}"></i></span><span><span class="tl">${esc(p)}</span><br><span class="ts">${PSUB(p)}</span></span></label>`).join('');
 }
 function loadInfo() {
@@ -646,6 +665,15 @@ function infoApply(r) {
 function purposeChange() {
     const p = document.querySelector('input[name=purpose]:checked')?.value;
     $('levelWrap').classList.toggle('hidden-v', p !== 'การเรียนการสอน');
+    const teachU = p === 'การเรียนการสอน';
+    const U2 = { 'การเรียนการสอน': 'ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อรายวิชา ต่อปีการศึกษา</b> (ยึดรหัสวิชา · นับตั้งแต่ 1 ส.ค.) ระบบจะแจ้งสิทธิ์คงเหลือในหน้าตรวจทาน',
+        'อบรม / สาธิต': 'ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อโครงการอบรม / สาธิตเรื่องเดียวกัน ต่อปีการศึกษา</b> (ยึดชื่อโครงการ · นับตั้งแต่ 1 ส.ค.)',
+        'วิจัย': 'ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อโครงการวิจัย ต่อปีการศึกษา</b> (ยึดเลขรับรองจริยธรรม ถ้ายังไม่มีใช้อีเมลหัวหน้าโครงการ · นับตั้งแต่ 1 ส.ค.)',
+        'กิจกรรมอื่น': 'ใช้สิทธิ์ได้ <b>ไม่เกิน 3 ครั้งต่อกิจกรรมเดียวกัน ต่อปีการศึกษา</b> (ยึดชื่อกิจกรรม · นับตั้งแต่ 1 ส.ค.)' };
+    $('urgLi2').innerHTML = U2[p] || U2['กิจกรรมอื่น'];
+    $('urgLi3').innerHTML = teachU ? 'ผู้สอนทุกคนในรายวิชาเดียวกัน <b>ใช้สิทธิ์ร่วมกัน</b>' : 'และ<b>ไม่เกิน 3 ครั้งต่ออีเมลผู้จอง</b> นับรวมทุกคำขอที่ไม่ใช่รายวิชา (ตั้งชื่อโครงการใหม่ไม่ทำให้ได้สิทธิ์เพิ่ม)';
+    $('urgFor').textContent = p ? ' · ' + p : '';
+    $('fUrgReason').placeholder = { 'การเรียนการสอน': 'เช่น ได้รับมอบหมายสอนแทนกะทันหัน / ตารางเรียนเปลี่ยน', 'อบรม / สาธิต': 'เช่น ได้รับมอบหมายจัดอบรม หรือรับคณะศึกษาดูงานกะทันหัน', 'วิจัย': 'เช่น นัดเก็บข้อมูลกับกลุ่มตัวอย่างเลื่อนเข้ามา', 'กิจกรรมอื่น': 'เช่น ได้รับมอบหมายกิจกรรมเร่งด่วนจากหน่วยงาน' }[p] || 'ระบุเหตุผลที่ต้องใช้แว่นเร็วกว่ากำหนด';
     crsSync();
 }
 const isMulti = () => { const a = $('fDate').value, b = $('fDateEnd').value; return !!(a && b && b > a); };
@@ -668,9 +696,9 @@ function slotChange() { syncSlot(); checkAvail(); }
 function whoChange() {
     const ext = document.querySelector('input[name=who]:checked').value === 'ภายนอก';
     $('extWrap').classList.toggle('hidden-v', !ext); $('extNote').classList.toggle('hidden-v', !ext); $('emSuffix').classList.toggle('hidden-v', ext);
-    $('fEmail').classList.toggle('rounded-r-none', !ext); $('fEmail').placeholder = ext ? 'อีเมลที่ใช้ติดต่อ เช่น name@company.com' : 'ชื่ออีเมล';
+    $('fEmail').classList.toggle('rounded-r-none', !ext); $('fEmail').placeholder = ext ? 'อีเมลที่ใช้ติดต่อ เช่น name@company.com' : 'เช่น mong.apn';
 }
-function offChange() { const on = $('fOff').checked; $('offWrap').classList.toggle('hidden-v', !on); $('roomWrap').classList.toggle('hidden-v', on); $('roomOkWrap').classList.toggle('hidden-v', on); }
+function offChange() { const on = $('fOff').checked; $('offWrap').classList.toggle('hidden-v', !on); $('roomWrap').classList.toggle('hidden-v', on); }
 function placeChange() { $('placeOtherWrap').classList.toggle('hidden-v', $('fPlace').value !== 'อื่นๆ'); checkAvail(); }
 function times() { const s = $('fSlot').value; return (isMulti() || s === 'custom') ? [$('fStart').value, $('fEnd').value] : s.split('-'); }
 function checkAvail() {
@@ -761,10 +789,13 @@ const ACT_L = {
     'วิจัย': ['ชื่อโครงการวิจัย', 'เช่น ผลของการใช้ VR ต่อทักษะการพยาบาล', 'ข้อมูลโครงการวิจัย', 'เก็บข้อมูล / ทดลอง', 'fa-flask', 'โครงการวิจัย'],
     'กิจกรรมอื่น': ['ชื่อกิจกรรม', 'เช่น กิจกรรมแนะแนวการศึกษา', 'ข้อมูลกิจกรรม', 'ระบุชื่อกิจกรรมที่ใช้แว่น', 'fa-ellipsis', 'ชื่อกิจกรรม']
 };
+const piEmail = () => { const v = $('fPI').value.trim(); return !v ? '' : v.includes('@') ? v.toLowerCase() : v.toLowerCase() + '@mahidol.ac.th'; };
 const actL = () => ACT_L[document.querySelector('input[name=purpose]:checked')?.value] || ACT_L['กิจกรรมอื่น'];
 function actHead() {
     const L = actL();
     $('courseLbl').innerHTML = esc(L[0]) + ' <span class="req">*</span>'; $('fCourse').placeholder = L[1];
+    const pp = document.querySelector('input[name=purpose]:checked')?.value; $('resWrap').classList.toggle('hidden-v', pp !== 'วิจัย');
+    let pl = []; try { pl = (JSON.parse(localStorage.getItem('vrProj') || '{}')[pp] || []); } catch (x) {} $('projList').innerHTML = pp === 'การเรียนการสอน' ? '' : pl.map(n => `<option value="${esc(n)}">`).join('');
     $('actT').textContent = L[2]; $('actS').textContent = L[3]; $('actIc').className = 'fas ' + L[4];
     courseHint();
 }
@@ -880,6 +911,11 @@ function wzCheck(n) {
     if (n === 3) {
         const ce = crsCheck(); if (ce) return bad(ce);
         if (!$('fCourse').value.trim()) return bad('กรุณาระบุ' + ($('courseLbl').textContent.replace('*', '').trim()));
+        if (document.querySelector('input[name=purpose]:checked')?.value === 'วิจัย') {
+            const et = $('fEthic').value.trim();
+            if (et && !/\d/.test(et)) return bad('เลขรับรองจริยธรรมไม่ถูกต้อง เช่น MURA2026/123');
+            if (!et && !$('fPI').value.trim()) return bad('กรุณาระบุเลขรับรองจริยธรรม\nหรืออีเมลหัวหน้าโครงการวิจัย (กรณียังไม่มีเลขรับรอง)');
+        }
         if (!document.querySelector('input[name=topic]:checked')) return bad('กรุณาเลือกเรื่องที่ใช้อย่างน้อย 1 เรื่อง');
         const c = parseInt($('fCount').value, 10); if (!(c >= 1 && c <= Number($('fCount').max || 18))) return bad('จำนวนแว่นต้องอยู่ระหว่าง 1–' + ($('fCount').max || 18) + ' อัน');
         if (!(parseInt($('fPpl').value, 10) >= 1)) return bad('กรุณาระบุจำนวนผู้เข้าร่วม');
@@ -890,6 +926,7 @@ function wzCheck(n) {
         if (who && !$('fOrg').value.trim()) return bad('กรุณาระบุหน่วยงาน / สถาบันของผู้ยืม');
         if (who && !$('fLetterFile').files[0]) return bad('กรุณาแนบหนังสือขอยืมอย่างเป็นทางการ (ไฟล์ PDF)');
     }
+    if (n === 1 && !document.querySelector('input[name=purpose]:checked')) return bad('กรุณาเลือกจุดประสงค์การขอใช้แว่น');
     if (n === 2) {
         const [s, e] = times();
         if (!$('fDate').value) return bad('กรุณาเลือกวันที่ใช้');
@@ -903,7 +940,6 @@ function wzCheck(n) {
             if (!$('fResp').value.trim() || !$('fRespPhone').value.trim()) return bad('กรุณาระบุชื่อและเบอร์โทรผู้รับผิดชอบแว่นระหว่างยืม');
             if (!$('fLiab').checked) return bad('กรุณาติ๊กยืนยันรับผิดชอบกรณีแว่นชำรุดหรือสูญหาย');
         } else if (!$('fRoom').value.trim()) return bad('กรุณาระบุห้องที่ใช้');
-        if (!off && !$('fRoomOk').checked) return bad('กรุณาจองห้องให้เรียบร้อยก่อน แล้วติ๊กยืนยัน');
     }
     return true;
 }
@@ -916,6 +952,7 @@ function wzShow() {
     wzDraw(); if (wz === 4) { wzSummary(); urgQuotaShow(); } navSync();
     $('wzBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+const setupAt = t => { const p = String(t || '').split(':').map(Number); if (p.length < 2 || isNaN(p[0])) return '-'; const m = Math.max(480, p[0] * 60 + p[1] - 30); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 function wzSummary() {
     const [s, e] = times(), who = document.querySelector('input[name=who]:checked').value, off = $('fOff').checked;
     const place = $('fPlace').value === 'อื่นๆ' ? 'อื่นๆ: ' + $('fPlaceOther').value.trim() : $('fPlace').value;
@@ -924,9 +961,9 @@ function wzSummary() {
         row('หน่วยงาน', who === 'ภายนอก' ? $('fOrg').value.trim() : '') + row('หนังสือขอยืม', who === 'ภายนอก' && $('fLetterFile').files[0] ? $('fLetterFile').files[0].name : '') +
         ($('fUrgent').checked && INFO && $('fDate').value < INFO.minDate ? row('⚡ ขอเร่งด่วน', $('fUrgReason').value.trim()) : '') + row('วันที่ใช้ / รับ', thD($('fDate').value)) + row('วันที่คืน', isMulti() ? thD($('fDateEnd').value) : 'วันเดียวกัน') + row(isMulti() ? 'เวลารับ–คืน' : 'เวลา', s + '–' + e + ' น.') +
         row('สถานที่รับ-คืน', place) + (off ? row('นำไปใช้นอกสถานที่', $('fOffPlace').value.trim() + ' · ผู้รับผิดชอบ ' + $('fResp').value.trim() + ' ' + $('fRespPhone').value.trim()) : row('ห้อง', $('fRoom').value.trim())) +
-        row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row(actL()[5], $('fCourse').value.trim()) + (crsTeach() ? row('ระดับการศึกษา', crsInfoText()) : '') +
+        row('ประเภทการใช้', document.querySelector('input[name=purpose]:checked')?.value) + row(actL()[5], $('fCourse').value.trim()) + (document.querySelector('input[name=purpose]:checked')?.value === 'วิจัย' ? row($('fEthic').value.trim() ? 'เลขรับรองจริยธรรม' : 'หัวหน้าโครงการ', $('fEthic').value.trim() || piEmail()) : '') + (crsTeach() ? row('ระดับการศึกษา', crsInfoText()) : '') +
         row('เรื่องที่ใช้', [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value).join(', ')) +
-        row('จำนวนแว่น', $('fCount').value + ' อัน · ผู้เข้าร่วม ' + $('fPpl').value + ' คน') + (($('fSetup').checked || $('fSupport').checked) ? row('บริการเสริม', [$('fSetup').checked ? 'ติดตั้งก่อนเริ่ม 30 นาที' : '', $('fSupport').checked ? 'เจ้าหน้าที่ช่วยระหว่างใช้งาน' : ''].filter(Boolean).join(' · ')) : '') + row('รายละเอียดเพิ่มเติม', $('fExtra').value.trim());
+        row('จำนวนแว่น', $('fCount').value + ' อัน · ผู้เข้าร่วม ' + $('fPpl').value + ' คน') + row('เจ้าหน้าที่เข้าติดตั้ง', setupAt(s) + ' น. (ก่อนเวลาเริ่ม 30 นาที)') + row('รายละเอียดเพิ่มเติม', $('fExtra').value.trim());
 }
 /* แสดงสิทธิ์ขอเร่งด่วนคงเหลือในหน้าตรวจทาน */
 function urgQuotaShow() {
@@ -938,14 +975,14 @@ function urgQuotaShow() {
     box.className = 'mb-3 p-3 rounded-xl border text-sm'; box.style.cssText = 'background:#FFF4EC;border-color:#F3B48A;color:#7C2D12';
     box.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> กำลังตรวจสิทธิ์ขอเร่งด่วน...';
     google.script.run.withSuccessHandler(q => {
-        const used = num(q.used), max = num(q.max), left = max - used - 1, byC = q.by === 'course', who = byC ? 'รายวิชา ' + esc(crsCode()) : 'อีเมลนี้';
+        const used = num(q.used), max = num(q.max), left = max - used - 1, byC = q.by === 'course', who = byC ? 'รายวิชา ' + esc(crsCode()) : esc(q.label || 'อีเมลนี้');
         if (used >= max) {
             box.style.cssText = 'background:#FEF2F2;border-color:#FCA5A5;color:#991B1B';
             box.innerHTML = `<b>⚡ ${who} ใช้สิทธิ์ขอเร่งด่วนครบ ${max} ครั้งแล้ว</b> ในปีการศึกษา ${num(q.year)} (นับตั้งแต่ ${esc(q.since)}${byC ? ' รวมทุกผู้จอง' : ''})<br>ส่งแบบเร่งด่วนไม่ได้ กรุณาย้อนกลับไปเลือกวันที่ล่วงหน้าอย่างน้อย ${num(INFO.leadDays)} วันทำการ หรือติดต่อเจ้าหน้าที่`;
             if (sendBtn) sendBtn.disabled = true;
-        } else box.innerHTML = `<b>⚡ ขอเร่งด่วน${byC ? ': ' + who + ' —' : ':'} ครั้งนี้เป็นครั้งที่ ${used + 1} จาก ${max}</b> ของปีการศึกษา ${num(q.year)}<br>${byC ? 'นับรวมทุกผู้จองของรายวิชานี้ · หลังส่งคำขอนี้ รายวิชานี้' : 'หลังส่งคำขอนี้'} จะเหลือสิทธิ์ขอเร่งด่วนอีก <b>${left}</b> ครั้ง (ไม่นับคำขอที่เจ้าหน้าที่ไม่อนุมัติ)`;
+        } else box.innerHTML = `<b>⚡ ขอเร่งด่วน${byC || q.label ? ': ' + who + ' —' : ':'} ครั้งนี้เป็นครั้งที่ ${used + 1} จาก ${max}</b> ของปีการศึกษา ${num(q.year)}<br>${byC ? 'นับรวมทุกผู้จองของรายวิชานี้ · หลังส่งคำขอนี้ รายวิชานี้' : 'หลังส่งคำขอนี้'} จะเหลือสิทธิ์ขอเร่งด่วนอีก <b>${left}</b> ครั้ง (ไม่นับคำขอที่เจ้าหน้าที่ไม่อนุมัติ)`;
     }).withFailureHandler(() => { box.innerHTML = '⚡ ขอเร่งด่วนได้ไม่เกิน 3 ครั้งต่อรายวิชา (กิจกรรมอื่นต่ออีเมล) ต่อปีการศึกษา'; })
-        .urgentQuota(email, document.querySelector('input[name=purpose]:checked')?.value || '', $('fCourse').value.trim(), crsData().courseId || '');
+        .urgentQuota(email, document.querySelector('input[name=purpose]:checked')?.value || '', $('fCourse').value.trim(), crsData().courseId || '', { ethic: $('fEthic').value.trim(), pi: piEmail() });
 }
 function submitBook() {
     const ext = document.querySelector('input[name=who]:checked').value === 'ภายนอก';
@@ -962,13 +999,14 @@ function submitBookNow(letter) {
         purpose: document.querySelector('input[name=purpose]:checked')?.value || '', course: $('fCourse').value.trim(), level: $('fLevel').value,
         date: $('fDate').value, start: s, end: e, place: $('fPlace').value, placeOther: $('fPlaceOther').value.trim(), room: $('fRoom').value.trim(),
         topics: [...document.querySelectorAll('input[name=topic]:checked')].map(x => x.value), count: $('fCount').value, participants: $('fPpl').value,
-        roomBooked: $('fRoomOk').checked, ...crsData(), extra: $('fExtra').value.trim(), urgent: $('fUrgent').checked, setup: $('fSetup').checked, support: $('fSupport').checked, urgentReason: $('fUrgReason').value.trim(), hp: ($('fHp') || {}).value || '' };
+        roomBooked: true, ethic: $('fEthic').value.trim(), pi: piEmail(), ...crsData(), extra: $('fExtra').value.trim(), urgent: $('fUrgent').checked, setup: true, support: false, urgentReason: $('fUrgReason').value.trim(), hp: ($('fHp') || {}).value || '' };
     if (!em) return msg(ext ? 'กรุณากรอกอีเมล' : 'กรุณากรอกอีเมลมหาวิทยาลัย');
     busy(true, 'กำลังส่งคำขอจอง...');
     call('submitBooking', [data], r => {
         try { localStorage.setItem('vrBooker', JSON.stringify({ n: data.name, e: em, p: data.phone })); } catch (x) {}
+        try { if (data.purpose !== 'การเรียนการสอน' && data.course) { const P = JSON.parse(localStorage.getItem('vrProj') || '{}'), l = (P[data.purpose] || []).filter(x => x !== data.course); l.unshift(data.course); P[data.purpose] = l.slice(0, 20); localStorage.setItem('vrProj', JSON.stringify(P)); } } catch (x) {}
         msg(`ส่งคำขอจองเรียบร้อยแล้ว\nวันที่ใช้ ${r.date} เวลา ${r.start}–${r.end} น. จำนวน ${r.count} อัน\n\nระบบส่งอีเมลยืนยันไปที่ ${data.email}\nเจ้าหน้าที่จะแจ้งผลการอนุมัติทางอีเมล`, true);
-        ['fCourse', 'fRoom', 'fExtra', 'fDate', 'fDateEnd', 'fOffPlace', 'fResp', 'fRespPhone'].forEach(id => $(id).value = ''); $('fRoomOk').checked = false; $('fSetup').checked = false; $('fSupport').checked = false; $('fLiab').checked = false; $('fOff').checked = false; $('fLetterFile').value = ''; $('letterInfo').textContent = ''; offChange(); syncSlot(); wz = 4; wzGo(1); $('availBox').innerHTML = '';
+        ['fCourse', 'fEthic', 'fPI', 'fRoom', 'fExtra', 'fDate', 'fDateEnd', 'fOffPlace', 'fResp', 'fRespPhone'].forEach(id => $(id).value = ''); $('fLiab').checked = false; $('fOff').checked = false; $('fLetterFile').value = ''; $('letterInfo').textContent = ''; offChange(); syncSlot(); wz = 4; wzGo(1); $('availBox').innerHTML = '';
         document.querySelectorAll('input[name=topic]').forEach(x => x.checked = false);
     }, true);
 }
